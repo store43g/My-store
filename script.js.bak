@@ -1,0 +1,82 @@
+const SELLER_PHONE = "201014883574";
+
+function updatePrice(displayId, basePrice, quantity) {
+    const displayElement = document.getElementById(displayId);
+    const qty = Math.max(1, quantity || 1);
+    const newPrice = basePrice * qty;
+    displayElement.innerText = newPrice + " ج.م";
+}
+
+function orderItem(productName, price, sizeElementId, qtyElementId, imageId) {
+    const sizeSelect = document.getElementById(sizeElementId);
+    const selectedSize = sizeSelect.options[sizeSelect.selectedIndex].text;
+
+    const qtyInput = document.getElementById(qtyElementId);
+    const quantity = Math.max(1, qtyInput.value || 1);
+    const totalPrice = price * quantity;
+
+    const imageUrl = document.getElementById(imageId).src;
+
+    const message = `أهلاً بكِ، أريد طلب هذه القطعة من البوتيك:\n\n- القطعة: ${productName}\n- المقاس: ${selectedSize}\n- الكمية: ${quantity}\n- الإجمالي: ${totalPrice} ج.م\n- صورة القطعة:\n${imageUrl}\n\nشكراً لكم.`;
+
+    const whatsappUrl = `https://wa.me/${SELLER_PHONE}?text=${encodeURIComponent(message)}`;
+    
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'جاري تجهيز طلبكِ...',
+            text: 'سيتم تحويلكِ للواتساب الآن 🛍️',
+            icon: 'success',
+            timer: 2500,
+            showConfirmButton: false,
+            backdrop: `rgba(0,0,0,0.8)`,
+            color: '#d8a7b1'
+        }).then(() => {
+            window.open(whatsappUrl, '_blank');
+        });
+    } else {
+        window.open(whatsappUrl, '_blank');
+    }
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    
+    const btn = document.querySelector('.theme-toggle');
+    if(btn) {
+        btn.innerText = isDark ? '☀️' : '🌙';
+    }
+}
+
+function filterProducts(category, btnElement) {
+    const buttons = document.querySelectorAll('.filter-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+
+    const cards = document.querySelectorAll('.product-card');
+    cards.forEach(card => {
+        if (category === 'الكل' || card.getAttribute('data-category') === category) {
+            card.style.display = 'block';
+            setTimeout(() => {
+                card.classList.remove('hidden');
+            }, 10);
+        } else {
+            card.classList.add('hidden');
+            setTimeout(() => {
+                if (card.classList.contains('hidden')) {
+                    card.style.display = 'none';
+                }
+            }, 400); 
+        }
+    });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const isDark = localStorage.getItem('theme') === 'dark';
+    if (isDark) {
+        document.body.classList.add('dark-mode');
+        const btn = document.querySelector('.theme-toggle');
+        if(btn) btn.innerText = '☀️';
+    }
+});

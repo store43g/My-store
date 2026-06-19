@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | ELEGANCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            display: flex;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #fff;
+            padding: 30px 20px;
+            border-left: 1px solid #eaeaea;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            color: #d8a7b1;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 900;
+        }
+
+        .sidebar-links {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 15px;
+            color: #555;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #fff3f5;
+            color: #d8a7b1;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: #333;
+        }
+
+        .stats-box {
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f0f0f0;
+        }
+
+        .stats-box h3 {
+            font-size: 1.1rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .stats-box p {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #d8a7b1;
+        }
+
+        /* Forms & Cards */
+        .card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.03);
+            margin-bottom: 30px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .card h3 {
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            color: #444;
+            border-bottom: 2px solid #f4f6f9;
+            padding-bottom: 10px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-control:focus {
+            border-color: #d8a7b1;
+            box-shadow: 0 0 0 3px rgba(216, 167, 177, 0.2);
+        }
+
+        .sizes-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .size-checkbox {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .size-checkbox input {
+            margin-left: 8px;
+            transform: scale(1.2);
+            accent-color: #d8a7b1;
+        }
+
+        .btn-primary {
+            background: #d8a7b1;
+            color: #fff;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #c6949e;
+            transform: translateY(-2px);
+        }
+
+        /* Products List */
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+
+        .product-item:hover {
+            background: #fdfafb;
+            border-color: #f1d5db;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-info img {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: contain;
+            background: #fff;
+            border: 1px solid #eee;
+        }
+
+        .product-details h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .product-details span {
+            font-size: 0.9rem;
+            color: #777;
+            background: #eee;
+            padding: 3px 8px;
+            border-radius: 20px;
+            margin-left: 5px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-edit:hover {
+            background: #e0a800;
+        }
+
+        .btn-delete {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #e60000;
+        }
+
+        /* شريط البحث */
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-bar:focus {
+            border-color: #d8a7b1;
+            box-shadow: 0 0 0 3px rgba(216, 167, 177, 0.2);
+        }
+
+        /* قائمة الزوار المنسدلة */
+        .stats-box {
+            position: relative;
+        }
+
+        .visitor-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+            transform: translateY(10px);
+        }
+
+        .stats-box:hover .visitor-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .visitor-dropdown p {
+            font-size: 1rem;
+            color: #555;
+            margin: 5px 0;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .visitor-dropdown span {
+            color: #8c52ff;
+        }
+
+        body.dark-mode .visitor-dropdown {
+            background: #231b2b;
+            border-color: #362842;
+        }
+
+        body.dark-mode .visitor-dropdown p {
+            color: #bbb;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background-color: #1a1520;
+            color: #f7eded;
+        }
+
+        body.dark-mode .sidebar {
+            background: #231b2b;
+            border-left-color: #362842;
+        }
+
+        body.dark-mode .sidebar a {
+            color: #bbb;
+        }
+
+        body.dark-mode .sidebar a:hover,
+        body.dark-mode .sidebar a.active {
+            background: #362842;
+            color: #d8a7b1;
+        }
+
+        body.dark-mode .header h1 {
+            color: #f7eded;
+        }
+
+        body.dark-mode .stats-box {
+            background: #231b2b;
+            border-color: #362842;
+        }
+
+        body.dark-mode .stats-box h3 {
+            color: #aaa;
+        }
+
+        body.dark-mode .card {
+            background: #231b2b;
+            border-color: #362842;
+        }
+
+        body.dark-mode .card h3 {
+            color: #f7eded;
+            border-bottom-color: #362842;
+        }
+
+        body.dark-mode .form-group label {
+            color: #bbb;
+        }
+
+        body.dark-mode .form-control,
+        body.dark-mode .search-bar {
+            background: #1a1520;
+            color: #f7eded;
+            border-color: #362842;
+        }
+
+        body.dark-mode .product-item {
+            border-color: #362842;
+        }
+
+        body.dark-mode .product-item:hover {
+            background: #1a1520;
+            border-color: #d8a7b1;
+        }
+
+        body.dark-mode .product-details h4 {
+            color: #f7eded;
+        }
+
+        body.dark-mode .product-details span {
+            background: #362842;
+            color: #bbb;
+        }
+
+        .theme-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100% !important;
+                padding: 12px 15px !important;
+                border-left: none !important;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                position: sticky !important;
+                top: 0 !important;
+                background: #fff !important;
+                z-index: 1000 !important;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+            }
+
+            body.dark-mode .sidebar {
+                background: #231b2b !important;
+                border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+            }
+
+            .sidebar h2 {
+                font-size: 1.2rem !important;
+                margin-bottom: 0 !important;
+                margin-left: 0 !important;
+                text-align: right !important;
+                color: #d8a7b1 !important;
+            }
+
+            .sidebar-links {
+                display: flex !important;
+                flex-direction: row !important;
+                gap: 8px !important;
+                align-items: center !important;
+            }
+
+            .sidebar a {
+                padding: 8px 12px !important;
+                font-size: 0.85rem !important;
+                margin-bottom: 0 !important;
+                margin-top: 0 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+                border-radius: 8px !important;
+            }
+
+            .sidebar a.active {
+                display: none !important;
+            }
+
+            .main-content {
+                padding: 15px !important;
+            }
+
+            .header h1 {
+                font-size: 1.4rem !important;
+            }
+
+            .header {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 15px !important;
+                margin-bottom: 20px !important;
+            }
+
+            .stats-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 10px !important;
+                width: 100% !important;
+            }
+
+            .stats-box {
+                padding: 15px !important;
+                flex: none !important;
+                min-width: 0 !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .stats-box h3 {
+                font-size: 0.9rem !important;
+            }
+
+            .stats-box p {
+                font-size: 1.4rem !important;
+            }
+
+            .visitor-dropdown {
+                left: 50% !important;
+                transform: translateX(-50%) translateY(10px) !important;
+                width: 170px !important;
+            }
+
+            .stats-box:hover .visitor-dropdown {
+                transform: translateX(-50%) translateY(0) !important;
+            }
+
+            .card {
+                padding: 15px !important;
+            }
+
+            .card h3 {
+                font-size: 1.2rem !important;
+            }
+
+            .form-row {
+                flex-direction: column !important;
+                gap: 0 !important;
+            }
+
+            .form-group {
+                margin-bottom: 15px !important;
+            }
+
+            .product-item {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 12px !important;
+                padding: 12px !important;
+            }
+
+            .product-info {
+                gap: 10px !important;
+                width: 100% !important;
+            }
+
+            .product-info img {
+                width: 50px !important;
+                height: 50px !important;
+            }
+
+            .product-details h4 {
+                font-size: 0.95rem !important;
+            }
+
+            .product-actions {
+                width: 100% !important;
+                display: flex !important;
+                justify-content: flex-end !important;
+                gap: 8px !important;
+            }
+
+            .btn-edit,
+            .btn-delete {
+                padding: 8px 12px !important;
+                font-size: 0.85rem !important;
+                flex: 1 !important;
+                max-width: 120px !important;
+                text-align: center !important;
+            }
+        }
+
+        /* شاشة تسجيل الدخول الفخمة (تصميم الشركات الاحترافي) */
+        #loginScreen {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            background: #f4f6f9;
+        }
+
+        body.dark-mode #loginScreen {
+            background: #120e16;
+        }
+
+        .login-cover {
+            flex: 1;
+            position: relative;
+            background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #fff;
+        }
+
+        .login-cover-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(20, 15, 25, 0.9) 0%, rgba(44, 30, 56, 0.8) 100%);
+            z-index: 1;
+        }
+
+        .login-cover-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .login-cover-content h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            color: #d8a7b1;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-cover-content p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+
+        .login-form-side {
+            width: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            background: #fff;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.05);
+            z-index: 2;
+        }
+
+        body.dark-mode .login-form-side {
+            background: #1a1520;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .login-box h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #231b2b;
+            margin-bottom: 30px;
+            text-align: right;
+        }
+
+        body.dark-mode .login-box h2 {
+            color: #d8a7b1;
+        }
+
+        .login-box label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        body.dark-mode .login-box label {
+            color: #ccc;
+        }
+
+        .login-box .form-control {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .login-box .form-control:focus {
+            background: #fff;
+            border-color: #d8a7b1;
+            box-shadow: 0 0 0 3px rgba(216, 167, 177, 0.2);
+        }
+
+        body.dark-mode .login-box .form-control {
+            background: #231b2b;
+            border-color: #3d2f4d;
+            color: #fff;
+        }
+
+        body.dark-mode .login-box .form-control:focus {
+            background: #2a2034;
+            border-color: #d8a7b1;
+        }
+
+        .login-box .btn-primary {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #d8a7b1 0%, #b5838d 100%);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(216, 167, 177, 0.3);
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .login-box .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(216, 167, 177, 0.4);
+        }
+
+        body.dark-mode .login-box .btn-primary {
+            background: linear-gradient(135deg, #d8a7b1 0%, #aa727f 100%);
+            box-shadow: 0 4px 15px rgba(216, 167, 177, 0.15);
+            color: #fff;
+        }
+
+        body.dark-mode .login-box .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(216, 167, 177, 0.25);
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+
+        body.dark-mode .spinner {
+            border-top-color: #fff;
+        }
+
+        /* SweetAlert override to make sure it always renders on top of our full-screen login */
+        .swal2-container {
+            z-index: 100000 !important;
+        }
+
+        /* Responsive login screen */
+        @media (max-width: 860px) {
+            .login-cover {
+                display: none;
+            }
+
+            .login-form-side {
+                width: 100% !important;
+                background: #fff;
+                padding: 20px !important;
+            }
+
+            body.dark-mode .login-form-side {
+                background: #1a1520;
+            }
+
+            .login-box {
+                max-width: 90% !important;
+                padding: 10px;
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #adminPanel {
+            display: none;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen">
+        <div class="login-cover">
+            <div class="login-cover-overlay"></div>
+            <div class="login-cover-content">
+                <h1>ELEGANCE BOUTIQUE</h1>
+                <p>لوحة التحكم الرسمية لإدارة المتجر والمنتجات والإحصائيات</p>
+            </div>
+        </div>
+        <div class="login-form-side">
+            <div class="login-box">
+                <h2>تسجيل الدخول 🔐</h2>
+                <div class="form-group" style="text-align:right;">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="admin@example.com" dir="ltr">
+                </div>
+                <div class="form-group" style="text-align:right;">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" dir="ltr">
+                </div>
+                <button class="btn-primary" id="loginBtn">
+                    <span>دخول</span>
+                    <div class="spinner" id="loginSpinner"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- لوحة الإدارة (مخفية بالبداية) -->
+    <div id="adminPanel">
+        <aside class="sidebar">
+            <h2>ELEGANCE Admin</h2>
+            <div class="sidebar-links">
+                <a href="#" class="active">📦 إدارة المنتجات</a>
+                <a href="index.html" target="_blank">🌐 زيارة المتجر</a>
+                <a href="#" onclick="logout()" style="color:#ff4d4d;">تسجيل الخروج 🚪</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="header">
+                <div style="display:flex; align-items:center;">
+                    <h1>لوحة تحكم البوتيك</h1>
+                    <button class="theme-btn" onclick="toggleAdminTheme()" title="تغيير المظهر">🌙</button>
+                </div>
+                <div class="stats-grid" style="display:flex; gap:15px; flex-wrap:wrap;">
+                    <div class="stats-box">
+                        <h3>إجمالي المنتجات</h3>
+                        <p id="totalProductsCount">0</p>
+                    </div>
+                    <div class="stats-box">
+                        <h3>قيمة المخزون</h3>
+                        <p id="totalValueCount" style="color: #25D366;">0 ج.م</p>
+                    </div>
+                    <div class="stats-box">
+                        <h3>نفدت الكمية</h3>
+                        <p id="outOfStockCount" style="color: #ff4d4d;">0</p>
+                    </div>
+                    <div class="stats-box" style="cursor: help;">
+                        <h3>زوار الموقع 👁️</h3>
+                        <p id="visitorsCount" style="color: #8c52ff;">0</p>
+                        <div class="visitor-dropdown">
+                            <p>📅 اليوم: <span id="vToday">0</span></p>
+                            <p>📆 الأسبوع: <span id="vWeek">0</span></p>
+                            <p>🗓️ الشهر: <span id="vMonth">0</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>✨ إضافة قطعة جديدة</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>اسم القطعة</label>
+                        <input type="text" id="pName" class="form-control" placeholder="مثال: فستان سهرة مخملي">
+                    </div>
+                    <div class="form-group">
+                        <label>القسم (التصنيف)</label>
+                        <select id="pCategory" class="form-control">
+                            <option value="فساتين">فساتين</option>
+                            <option value="بلوزات">بلوزات</option>
+                            <option value="عبايات">عبايات</option>
+                            <option value="بيجامات">بيجامات وملابس منزل</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>السعر (بالجنيه)</label>
+                        <input type="number" id="pPrice" class="form-control" placeholder="مثال: 850">
+                    </div>
+                    <div class="form-group">
+                        <label>الكمية المتاحة (المخزون)</label>
+                        <input type="number" id="pStock" class="form-control" placeholder="مثال: 50" value="10">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>وصف القطعة والتفاصيل</label>
+                    <textarea id="pDesc" class="form-control"
+                        placeholder="مثال: فستان مخملي ناعم، يتميز بقصة ضيقة على الخصر ومناسب للسهرات والمناسبات الخاصة..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>رابط الصورة الأساسية</label>
+                    <input type="text" id="pImage1" class="form-control" placeholder="رابط الصورة الرئيسية (مطلوب)">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>رابط صورة إضافية 1 (اختياري)</label>
+                        <input type="text" id="pImage2" class="form-control" placeholder="رابط صورة لزاوية أخرى">
+                    </div>
+                    <div class="form-group">
+                        <label>رابط صورة إضافية 2 (اختياري)</label>
+                        <input type="text" id="pImage3" class="form-control" placeholder="رابط صورة لزاوية أخرى">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>المقاسات المتاحة لهذه القطعة</label>
+                    <div class="sizes-container" id="pSizes">
+                        <label class="size-checkbox"><input type="checkbox" value="S"> S</label>
+                        <label class="size-checkbox"><input type="checkbox" value="M"> M</label>
+                        <label class="size-checkbox"><input type="checkbox" value="L" checked> L</label>
+                        <label class="size-checkbox"><input type="checkbox" value="XL" checked> XL</label>
+                        <label class="size-checkbox"><input type="checkbox" value="XXL"> XXL</label>
+                        <label class="size-checkbox"><input type="checkbox" value="Free Size"> مقاس موحد (Free
+                            Size)</label>
+                    </div>
+                </div>
+
+                <button id="addBtn" class="btn-primary">إضافة للمتجر الآن</button>
+            </div>
+
+            <div class="card">
+                <h3>🛍️ القطع المتوفرة حالياً</h3>
+                <input type="text" id="adminSearch" class="search-bar" placeholder="ابحث عن منتج بالاسم..."
+                    onkeyup="filterAdminProducts()">
+                <div id="productsList">
+                    <p style="text-align: center; color: #888;">جاري تحميل المنتجات...</p>
+                </div>
+            </div>
+
+        </main>
+    </div> <!-- نهاية لوحة الإدارة -->
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc, query, orderBy, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjBnplpbhGwZwocuafACoVj0rUp8wmNLI",
+            authDomain: "my-store-75f3b.firebaseapp.com",
+            projectId: "my-store-75f3b",
+            storageBucket: "my-store-75f3b.firebasestorage.app",
+            messagingSenderId: "448159187114",
+            appId: "1:448159187114:web:bc8eed8453dd3395a1d0d3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // --- المؤثرات الصوتية (WAV) ---
+        const _adminSound = new Audio('../sounds/click.wav');
+        function playSuccessSound() {
+            try { _adminSound.currentTime = 0; _adminSound.play(); } catch (e) { }
+        }
+        function playDeleteSound() {
+            try { _adminSound.currentTime = 0; _adminSound.play(); } catch (e) { }
+        }
+
+        // --- نظام المصادقة (Authentication) ---
+        const loginScreen = document.getElementById('loginScreen');
+        const adminPanel = document.getElementById('adminPanel');
+
+        let isLoggingIn = false;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                if (isLoggingIn) {
+                    Swal.fire({
+                        title: 'جاري تسجيل الدخول...',
+                        text: 'تمت المصادقة بنجاح، جاري فتح لوحة التحكم 🔐',
+                        icon: 'success',
+                        timer: 1500,
+                        showConfirmButton: false,
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                    setTimeout(() => {
+                        loginScreen.style.display = 'none';
+                        adminPanel.style.display = 'flex';
+                        loadProducts(); // Load data only when authenticated
+                        isLoggingIn = false;
+                    }, 1500);
+                } else {
+                    loginScreen.style.display = 'none';
+                    adminPanel.style.display = 'flex';
+                    loadProducts(); // Load data only when authenticated
+                }
+            } else {
+                loginScreen.style.display = 'flex';
+                adminPanel.style.display = 'none';
+            }
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const loginBtnLabel = document.querySelector('#loginBtn span');
+            const loginSpinner = document.getElementById('loginSpinner');
+
+            if (!email || !password) {
+                Swal.fire('تنبيه', 'الرجاء إدخال البريد وكلمة المرور', 'warning');
+                return;
+            }
+
+            try {
+                loginBtnLabel.innerText = 'جاري التحقق...';
+                loginSpinner.style.display = 'block';
+                document.getElementById('loginBtn').disabled = true;
+                isLoggingIn = true;
+
+                await signInWithEmailAndPassword(auth, email, password);
+                playSuccessSound(); // تشغيل صوت النجاح
+            } catch (error) {
+                isLoggingIn = false;
+                loginBtnLabel.innerText = 'دخول';
+                loginSpinner.style.display = 'none';
+                document.getElementById('loginBtn').disabled = false;
+
+                console.error("Login Error:", error);
+                let errorMsg = 'بيانات الدخول غير صحيحة!';
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+                    errorMsg = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+                } else if (error.code === 'auth/operation-not-allowed') {
+                    errorMsg = 'يرجى تفعيل خيار (Email/Password) من قائمة Sign-in method في Firebase.';
+                } else {
+                    errorMsg = error.message;
+                }
+                Swal.fire('خطأ', errorMsg, 'error');
+            }
+        });
+
+        window.logout = function () {
+            signOut(auth);
+        };
+        // -------------------------------------
+
+        // Add Product
+        document.getElementById('addBtn').addEventListener('click', async () => {
+            const name = document.getElementById('pName').value.trim();
+            const category = document.getElementById('pCategory').value;
+            const price = document.getElementById('pPrice').value.trim();
+            const stock = document.getElementById('pStock').value.trim();
+            const desc = document.getElementById('pDesc').value.trim();
+
+            const image1 = document.getElementById('pImage1').value.trim();
+            const image2 = document.getElementById('pImage2').value.trim();
+            const image3 = document.getElementById('pImage3').value.trim();
+
+            const imagesArray = [];
+            if (image1) imagesArray.push(image1);
+            if (image2) imagesArray.push(image2);
+            if (image3) imagesArray.push(image3);
+
+            const sizeCheckboxes = document.querySelectorAll('#pSizes input[type="checkbox"]:checked');
+            const sizes = Array.from(sizeCheckboxes).map(cb => cb.value);
+
+            if (!name || !price || !image1 || !stock || sizes.length === 0) {
+                Swal.fire('بيانات ناقصة!', 'يرجى ملء جميع الحقول المطلوبة واختيار مقاس واحد على الأقل، وإضافة الصورة الأساسية والكمية.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('addBtn');
+            btn.innerText = "جاري الإضافة...";
+            btn.disabled = true;
+
+            try {
+                await addDoc(collection(db, "products"), {
+                    name,
+                    category,
+                    price: Number(price),
+                    stock: Number(stock),
+                    description: desc,
+                    sizes,
+                    images: imagesArray,
+                    createdAt: new Date()
+                });
+
+                playSuccessSound(); // تشغيل صوت النجاح
+                Swal.fire('رائع!', 'تمت إضافة القطعة للبوتيك بنجاح 🎀', 'success');
+
+                // Clear inputs
+                document.getElementById('pName').value = '';
+                document.getElementById('pPrice').value = '';
+                document.getElementById('pStock').value = '10';
+                document.getElementById('pDesc').value = '';
+                document.getElementById('pImage1').value = '';
+                document.getElementById('pImage2').value = '';
+                document.getElementById('pImage3').value = '';
+
+                loadProducts();
+            } catch (err) {
+                Swal.fire('خطأ', 'حدثت مشكلة أثناء الحفظ', 'error');
+            } finally {
+                btn.innerText = "إضافة للمتجر الآن";
+                btn.disabled = false;
+            }
+        });
+
+        // Load Products
+        async function loadProducts() {
+            const list = document.getElementById('productsList');
+            const countLabel = document.getElementById('totalProductsCount');
+            const valueLabel = document.getElementById('totalValueCount');
+            const outOfStockLabel = document.getElementById('outOfStockCount');
+            const visitorsLabel = document.getElementById('visitorsCount');
+
+            // جلب عدد الزوار وإحصائيات التاريخ
+            try {
+                const statsRef = doc(db, 'stats', 'visitors');
+                const statsSnap = await getDoc(statsRef);
+                if (statsSnap.exists()) {
+                    const data = statsSnap.data();
+                    visitorsLabel.innerText = data.total || 0;
+
+                    if (data.history) {
+                        let todayCount = 0;
+                        let weekCount = 0;
+                        let monthCount = 0;
+
+                        const now = new Date();
+                        const todayStr = now.toISOString().split('T')[0];
+
+                        // Calculate dates
+                        const weekAgo = new Date(); weekAgo.setDate(now.getDate() - 7);
+                        const monthAgo = new Date(); monthAgo.setDate(now.getDate() - 30);
+
+                        for (const [dateStr, count] of Object.entries(data.history)) {
+                            const d = new Date(dateStr);
+                            if (dateStr === todayStr) todayCount += count;
+                            if (d >= weekAgo) weekCount += count;
+                            if (d >= monthAgo) monthCount += count;
+                        }
+
+                        document.getElementById('vToday').innerText = todayCount;
+                        document.getElementById('vWeek').innerText = weekCount;
+                        document.getElementById('vMonth').innerText = monthCount;
+                    }
+                }
+            } catch (e) { console.error(e); }
+
+            try {
+                const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+                const snap = await getDocs(q);
+                list.innerHTML = '';
+
+                let totalValue = 0;
+                let outOfStock = 0;
+
+                if (snap.empty) {
+                    list.innerHTML = '<p style="text-align: center; color: #888;">لا توجد قطع معروضة حالياً.</p>';
+                    countLabel.innerText = '0';
+                    valueLabel.innerText = '0 ج.م';
+                    outOfStockLabel.innerText = '0';
+                    return;
+                }
+
+                snap.forEach(d => {
+                    const p = d.data();
+                    const currentStock = p.stock !== undefined ? p.stock : 10;
+
+                    if (currentStock <= 0) outOfStock++;
+                    totalValue += (p.price * currentStock);
+
+                    const stockLabel = currentStock > 0 ? `<span style="background:#e6f4ea; color:#1e8e3e;">متوفر: ${currentStock}</span>` : `<span style="background:#fce8e6; color:#d93025;">نفدت الكمية</span>`;
+
+                    const mainImage = p.images && p.images.length > 0 ? p.images[0] : p.image;
+
+                    list.innerHTML += `
+                        <div class="product-item" id="item-${d.id}">
+                            <div class="product-info">
+                                <img src="${mainImage}" alt="${p.name}">
+                                <div class="product-details">
+                                    <h4 class="admin-product-name">${p.name} <span style="background:#f1d5db; color:#b54c60;">${p.category || 'عام'}</span></h4>
+                                    <p style="color: #888; font-weight:bold; margin: 4px 0;">${p.price} ج.م &nbsp;&nbsp; ${stockLabel}</p>
+                                    <div style="margin-top:5px; font-size: 0.85rem; color:#666;">
+                                        المقاسات: ${(p.sizes || []).join(', ')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn-edit" onclick="editStock('${d.id}', ${currentStock})">الكمية ✏️</button>
+                                <button class="btn-delete" onclick="deleteItem('${d.id}')">حذف 🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                countLabel.innerText = snap.size;
+                valueLabel.innerText = totalValue.toLocaleString() + ' ج.م';
+                outOfStockLabel.innerText = outOfStock;
+
+            } catch (err) {
+                list.innerHTML = '<p style="text-align: center; color: red;">فشل في تحميل البيانات.</p>';
+            }
+        }
+
+        // Edit Stock
+        window.editStock = async function (id, currentStock) {
+            const { value: newStock } = await Swal.fire({
+                title: 'تعديل الكمية',
+                input: 'number',
+                inputLabel: 'أدخل الكمية الجديدة المتاحة في المخزن',
+                inputValue: currentStock,
+                showCancelButton: true,
+                confirmButtonText: 'حفظ',
+                cancelButtonText: 'إلغاء',
+                inputValidator: (value) => {
+                    if (!value || value < 0) {
+                        return 'يجب إدخال رقم صحيح (0 أو أكثر)';
+                    }
+                }
+            });
+
+            if (newStock) {
+                try {
+                    await updateDoc(doc(db, "products", id), {
+                        stock: Number(newStock)
+                    });
+                    Swal.fire('تم!', 'تم تحديث كمية المخزون بنجاح.', 'success');
+                    loadProducts();
+                } catch (err) {
+                    Swal.fire('خطأ', 'حدثت مشكلة أثناء تحديث الكمية', 'error');
+                }
+            }
+        }
+
+        // Delete Product
+        window.deleteItem = async function (id) {
+            const result = await Swal.fire({
+                title: 'حذف القطعة؟',
+                text: 'هل أنت متأكد من رغبتك في حذف هذه القطعة من المتجر؟',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff4d4d',
+                cancelButtonColor: '#888',
+                confirmButtonText: 'نعم، احذف',
+                cancelButtonText: 'تراجع'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    await deleteDoc(doc(db, "products", id));
+                    playDeleteSound(); // تشغيل صوت الحذف
+                    Swal.fire('تم الحذف!', 'تمت إزالة القطعة بنجاح.', 'success');
+                    loadProducts(); // Reload to update stats
+                } catch (err) {
+                    Swal.fire('خطأ', 'لم نتمكن من الحذف.', 'error');
+                }
+            }
+        }
+
+        // البحث السريع
+        window.filterAdminProducts = function () {
+            const input = document.getElementById("adminSearch").value.toLowerCase();
+            const items = document.querySelectorAll(".product-item");
+            items.forEach(item => {
+                const title = item.querySelector(".admin-product-name").innerText.toLowerCase();
+                if (title.includes(input)) {
+                    item.style.display = "flex";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        }
+
+        // الوضع الليلي للوحة
+        window.toggleAdminTheme = function () {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('admin-theme', isDark ? 'dark' : 'light');
+        }
+
+        window.onload = () => {
+            if (localStorage.getItem('admin-theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+        // إزالة استدعاء loadProducts() من هنا لأنه سيتم استدعاؤه عند التأكد من تسجيل الدخول
+    </script>
+</body>
+
+</html>

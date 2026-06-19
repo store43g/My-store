@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELEGANCE | بوتيك الأزياء الراقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+    <header class="hero">
+        <div class="overlay"></div>
+        <div class="hero-content">
+            <h1>ELEGANCE <span>BOUTIQUE</span></h1>
+            <p>أرقى الأزياء لتتألقي في كل مناسباتكِ</p>
+            <a href="#shop" class="scroll-btn">تصفحِ التشكيلة</a>
+        </div>
+    </header>
+
+    <section id="shop" class="shop-section">
+        <h2 class="section-title">التشكيلة الجديدة</h2>
+        
+        <!-- أزرار الفلترة السحرية -->
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterProducts('الكل', this)">الكل</button>
+            <button class="filter-btn" onclick="filterProducts('فساتين', this)">فساتين</button>
+            <button class="filter-btn" onclick="filterProducts('بلوزات', this)">بلوزات</button>
+            <button class="filter-btn" onclick="filterProducts('عبايات', this)">عبايات</button>
+            <button class="filter-btn" onclick="filterProducts('بيجامات', this)">ملابس منزل</button>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Skeleton Loading initially -->
+            <div class="skeleton-card">
+                <div class="skeleton skeleton-img"></div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-btn"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton skeleton-img"></div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-btn"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton skeleton-img"></div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-btn"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- زر الوضع الليلي -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">🌙</button>
+
+    <script src="script.js" charset="UTF-8"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjBnplpbhGwZwocuafACoVj0rUp8wmNLI",
+            authDomain: "my-store-75f3b.firebaseapp.com",
+            projectId: "my-store-75f3b",
+            storageBucket: "my-store-75f3b.firebasestorage.app",
+            messagingSenderId: "448159187114",
+            appId: "1:448159187114:web:bc8eed8453dd3395a1d0d3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function loadProducts() {
+            const productGrid = document.getElementById('productGrid');
+
+            try {
+                const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+
+                productGrid.innerHTML = '';
+
+                if (querySnapshot.empty) {
+                    productGrid.innerHTML = '<p style="text-align: center; width: 100%; font-size: 1.2rem; color: #888;">لا توجد قطع حالياً.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const product = doc.data();
+                    const id = doc.id;
+                    const cat = product.category || 'عام';
+
+                    // إنشاء خيارات المقاسات
+                    let sizesHtml = '';
+                    if (Array.isArray(product.sizes) && product.sizes.length > 0) {
+                        sizesHtml = product.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+                    } else if (typeof product.sizes === 'string' && product.sizes.trim() !== '') {
+                        const sizesArray = product.sizes.split(',').map(s => s.trim()).filter(s => s !== '');
+                        sizesHtml = sizesArray.map(s => `<option value="${s}">${s}</option>`).join('');
+                    }
+                    
+                    if (!sizesHtml) {
+                        sizesHtml = `<option value="Free Size">مقاس موحد (Free Size)</option>`;
+                    }
+
+                    const safeProductName = product.name.replace(/'/g, "\\'");
+
+                    const productCard = `
+                        <div class="product-card" data-category="${cat}">
+                            <div class="image-box">
+                                <span class="category-badge">${cat}</span>
+                                <img id="img-${id}" src="${product.image}" alt="${product.name}">
+                            </div>
+                            <div class="details">
+                                <h3>${product.name}</h3>
+                                <p class="price" id="price-${id}">${product.price} ج.م</p>
+                                <div class="options">
+                                    <select class="size-select" id="size-${id}">
+                                        ${sizesHtml}
+                                    </select>
+                                    <input type="number" id="qty-${id}" class="qty-select" value="1" min="1"
+                                        oninput="updatePrice('price-${id}', ${product.price}, this.value)" title="الكمية">
+                                </div>
+                                <button class="order-btn" onclick="orderItem('${safeProductName}', ${product.price}, 'size-${id}', 'qty-${id}', 'img-${id}')">
+                                    اطلبي الآن 🛍️
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    productGrid.innerHTML += productCard;
+                });
+            } catch (error) {
+                console.error("Error loading products: ", error);
+                productGrid.innerHTML = '<p style="text-align: center; width: 100%; font-size: 1.2rem; color: red;">حدث خطأ أثناء تحميل التشكيلة.</p>';
+            }
+        }
+
+        loadProducts();
+    </script>
+</body>
+
+</html>

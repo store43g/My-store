@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELEGANCE | بوتيك الأزياء الراقية</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+    <header class="hero">
+        <video autoplay muted loop playsinline class="hero-video">
+            <source src="https://cdn.pixabay.com/video/2019/04/10/22699-330441775_large.mp4" type="video/mp4">
+        </video>
+        <div class="overlay"></div>
+        <div class="hero-content">
+            <h1>ELEGANCE <span>BOUTIQUE</span></h1>
+            <p>أرقى الأزياء لتتألقي في كل مناسباتكِ</p>
+            <a href="#shop" class="scroll-btn">تصفحِ التشكيلة</a>
+        </div>
+    </header>
+
+    <section id="shop" class="shop-section">
+        <h2 class="section-title">التشكيلة الجديدة</h2>
+
+        <!-- أزرار الفلترة السحرية -->
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterProducts('الكل', this)">الكل</button>
+            <button class="filter-btn" onclick="filterProducts('فساتين', this)">فساتين</button>
+            <button class="filter-btn" onclick="filterProducts('بلوزات', this)">بلوزات</button>
+            <button class="filter-btn" onclick="filterProducts('عبايات', this)">عبايات</button>
+            <button class="filter-btn" onclick="filterProducts('بيجامات', this)">ملابس منزل</button>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Skeleton Loading initially -->
+            <div class="skeleton-card">
+                <div class="skeleton skeleton-img"></div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-btn"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton skeleton-img"></div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-btn"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton skeleton-img"></div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-btn"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- شريط التنقل السفلي للموبايل -->
+    <nav class="mobile-nav">
+        <a href="#" class="nav-item active">
+            <span class="icon">🏠</span>
+            <span>الرئيسية</span>
+        </a>
+        <a href="#shop" class="nav-item">
+            <span class="icon">🛍️</span>
+            <span>التشكيلة</span>
+        </a>
+        <a href="https://wa.me/201014883574" class="nav-item" target="_blank">
+            <span class="icon">💬</span>
+            <span>تواصل معنا</span>
+        </a>
+    </nav>
+
+    <!-- زر الوضع الليلي -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">🌙</button>
+
+    <!-- عارض الصور المكبر (Lightbox) -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close">&times;</span>
+        <img class="lightbox-content" id="lightbox-img">
+    </div>
+
+    <!-- أيقونة السلة العائمة -->
+    <div class="floating-cart" onclick="toggleCart()">
+        <span class="icon">🛒</span>
+        <span class="cart-badge" id="cart-count">0</span>
+    </div>
+
+    <!-- نافذة سلة المشتريات (Sidebar) -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2>سلة المشتريات 🛍️</h2>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- سيتم إضافة المنتجات هنا بالـ JS -->
+            <p style="text-align:center; color:#888; margin-top:20px;">السلة فارغة حالياً</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>الإجمالي:</span>
+                <span id="cart-total-price">0 ج.م</span>
+            </div>
+            <button class="checkout-btn" onclick="checkoutWhatsApp()">اطلبي الآن 💬</button>
+        </div>
+    </div>
+
+    <!-- Overlay للسلة -->
+    <div id="cart-overlay" class="cart-overlay" onclick="toggleCart()"></div>
+
+    <script src="script.js" charset="UTF-8"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, orderBy, doc, getDoc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjBnplpbhGwZwocuafACoVj0rUp8wmNLI",
+            authDomain: "my-store-75f3b.firebaseapp.com",
+            projectId: "my-store-75f3b",
+            storageBucket: "my-store-75f3b.firebasestorage.app",
+            messagingSenderId: "448159187114",
+            appId: "1:448159187114:web:bc8eed8453dd3395a1d0d3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // عداد الزوار المتقدم (Advanced Visitor Tracking)
+        async function trackVisitor() {
+            try {
+                const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+                const statsRef = doc(db, 'stats', 'visitors');
+                const docSnap = await getDoc(statsRef);
+
+                if (!sessionStorage.getItem('visited')) {
+                    if (!docSnap.exists()) {
+                        await setDoc(statsRef, { total: 1, history: { [today]: 1 } });
+                    } else {
+                        const data = docSnap.data();
+                        const history = data.history || {};
+                        history[today] = (history[today] || 0) + 1;
+                        await updateDoc(statsRef, { total: increment(1), history: history });
+                    }
+                    sessionStorage.setItem('visited', 'true');
+                }
+            } catch (e) {
+                console.error("Error tracking visitor: ", e);
+            }
+        }
+        trackVisitor();
+
+        async function loadProducts() {
+            const productGrid = document.getElementById('productGrid');
+
+            try {
+                const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+
+                productGrid.innerHTML = '';
+
+                if (querySnapshot.empty) {
+                    productGrid.innerHTML = '<p style="text-align: center; width: 100%; font-size: 1.2rem; color: #888;">لا توجد قطع حالياً.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const product = doc.data();
+                    const id = doc.id;
+                    const cat = product.category || 'عام';
+                    const currentStock = product.stock !== undefined ? product.stock : 10;
+                    const isOutOfStock = currentStock <= 0;
+
+                    // إنشاء خيارات المقاسات
+                    let sizesHtml = '';
+                    if (Array.isArray(product.sizes) && product.sizes.length > 0) {
+                        sizesHtml = product.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+                    } else if (typeof product.sizes === 'string' && product.sizes.trim() !== '') {
+                        const sizesArray = product.sizes.split(',').map(s => s.trim()).filter(s => s !== '');
+                        sizesHtml = sizesArray.map(s => `<option value="${s}">${s}</option>`).join('');
+                    }
+
+                    if (!sizesHtml) {
+                        sizesHtml = `<option value="Free Size">مقاس موحد (Free Size)</option>`;
+                    }
+
+                    // تجهيز الصور المتعددة
+                    let imagesHtml = '';
+                    let hasMultiple = false;
+                    if (product.images && product.images.length > 0) {
+                        imagesHtml = product.images.map(img => `<img src="${img}" alt="${product.name}" onclick="openLightbox(this.src)">`).join('');
+                        if (product.images.length > 1) hasMultiple = true;
+                    } else if (product.image) {
+                        imagesHtml = `<img src="${product.image}" alt="${product.name}" onclick="openLightbox(this.src)">`;
+                    }
+
+                    const safeProductName = product.name.replace(/'/g, "\\'");
+
+                    let sliderArrows = hasMultiple ? `
+                        <button class="slider-btn prev" onclick="slideImage(this, -1)">&#10094;</button>
+                        <button class="slider-btn next" onclick="slideImage(this, 1)">&#10095;</button>
+                    ` : '';
+
+                    // إعداد زر الشراء
+                    let buttonHtml = '';
+                    if (isOutOfStock) {
+                        buttonHtml = `<button class="order-btn" disabled>نفدت الكمية ❌</button>`;
+                    } else {
+                        buttonHtml = `
+                            <button class="order-btn" onclick="addToCart('${id}', '${safeProductName}', ${product.price}, 'size-${id}', 'qty-${id}', this)">
+                                أضف إلى السلة 🛒
+                            </button>
+                        `;
+                    }
+
+                    const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                    const isWished = wishlist.includes(id) ? 'active' : '';
+
+                    const productCard = `
+                        <div class="product-card" data-category="${cat}">
+                            <div class="image-box">
+                                <span class="category-badge">${cat}</span>
+                                <button class="wishlist-btn ${isWished}" onclick="toggleWishlist(this, '${id}')">${isWished ? '❤️' : '🤍'}</button>
+                                <div class="image-slider">
+                                    ${imagesHtml}
+                                </div>
+                                ${sliderArrows}
+                            </div>
+                            <div class="details">
+                                <h3>${product.name}</h3>
+                                <p class="product-desc" title="${product.description || ''}">${product.description || 'أزياء راقية مصممة خصيصاً لكِ.'}</p>
+                                <p class="price" id="price-${id}" data-base-price="${product.price}">${product.price} ج.م</p>
+                                <div class="options">
+                                    <select class="size-select" id="size-${id}" ${isOutOfStock ? 'disabled' : ''}>
+                                        ${sizesHtml}
+                                    </select>
+                                    <div class="qty-control" ${isOutOfStock ? 'disabled' : ''}>
+                                        <button class="qty-btn" onclick="changeQty('qty-${id}', -1, ${currentStock}, 'price-${id}')" ${isOutOfStock ? 'disabled' : ''}>-</button>
+                                        <input type="text" id="qty-${id}" class="qty-display" value="1" readonly>
+                                        <button class="qty-btn" onclick="changeQty('qty-${id}', 1, ${currentStock}, 'price-${id}')" ${isOutOfStock ? 'disabled' : ''}>+</button>
+                                    </div>
+                                </div>
+                                ${buttonHtml}
+                            </div>
+                        </div>
+                    `;
+                    productGrid.innerHTML += productCard;
+                });
+
+                // تفعيل حركة الظهور (Scroll Reveal)
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: "0px 0px -50px 0px"
+                };
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('reveal');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+
+                const cards = document.querySelectorAll('.product-card');
+                cards.forEach(card => observer.observe(card));
+
+            } catch (error) {
+                console.error("Error loading products: ", error);
+                productGrid.innerHTML = '<p style="text-align: center; width: 100%; font-size: 1.2rem; color: red;">حدث خطأ أثناء تحميل التشكيلة.</p>';
+            }
+        }
+
+        loadProducts();
+    </script>
+</body>
+
+</html>
